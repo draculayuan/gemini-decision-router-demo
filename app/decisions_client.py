@@ -19,10 +19,10 @@ import httpx
 from google import genai
 
 from app.pricing import (
-    ARGON_MODEL_ID,
     DECISION_MODEL_ID,
     FLASH_LITE_MODEL_ID,
     HYDROGEN_MODEL_ID,
+    NEON_MODEL_ID,
 )
 
 DECISIONS_REST_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
@@ -44,7 +44,7 @@ ROUTING_QUESTIONS: dict[str, dict[str, Any]] = {
                 "Standard software engineering, interactive web/UI apps, multi-step "
                 "synthesis, multimodal document analysis, or everyday agentic workflows."
             ),
-            ARGON_MODEL_ID: (
+            NEON_MODEL_ID: (
                 "Frontier reasoning: formal math or proofs, subtle distributed-systems "
                 "race-condition or deadlock debugging, deep system architecture "
                 "trade-offs, or dense legal/financial/scientific analysis."

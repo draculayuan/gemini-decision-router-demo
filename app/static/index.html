@@ -333,7 +333,7 @@
     }
     .tier-lite { background: var(--green-soft); color: var(--green); }
     .tier-flash { background: var(--blue-soft); color: var(--blue); }
-    .tier-argon { background: var(--purple-soft); color: var(--purple); }
+    .tier-neon { background: var(--purple-soft); color: var(--purple); }
 
     .mini-tag {
       background: var(--surface-muted);
@@ -561,7 +561,7 @@
       <span class="brand-badge">GEMINI DECISION 1</span>
       <div>
         <h1>Dynamic Model Router</h1>
-        <p>Single-prefill calibrated routing across Gemini 3.5 Flash-Lite · Gemini 4 Hydrogen · Gemini 4 Argon</p>
+        <p>Single-prefill calibrated routing across Gemini 3.5 Flash-Lite · Gemini 4 Hydrogen · Gemini 4 Neon</p>
       </div>
     </div>
     <div class="header-right">
@@ -613,12 +613,12 @@
             <span class="preset-route-pill tier-flash">Expect → 4 Hydrogen</span>
           </button>
 
-          <button class="preset-chip" onclick="runPreset('argon_deep')">
+          <button class="preset-chip" onclick="runPreset('neon_deep')">
             <div>
               <strong>🧠 Distributed Systems Proof</strong>
               <div class="desc">Diagnose Raft lease split-brain under clock skew</div>
             </div>
-            <span class="preset-route-pill tier-argon">Expect → 4 Argon (HIGH)</span>
+            <span class="preset-route-pill tier-neon">Expect → 4 Neon (HIGH)</span>
           </button>
 
           <button class="preset-chip" onclick="runPreset('search_live')">
@@ -660,7 +660,7 @@
     <aside class="hud-pane">
       <div class="hud-card">
         <h3>
-          <span>Counterfactual Savings vs. Always-Argon</span>
+          <span>Counterfactual Savings vs. Always-Neon</span>
           <span id="turnCounterBadge" class="mini-tag">0 turns</span>
         </h3>
         <div class="savings-grid">
@@ -677,8 +677,8 @@
             <div id="kpiActualUsd" class="val">$0.00000</div>
           </div>
           <div class="kpi-box">
-            <div class="lbl">Always-Argon Baseline</div>
-            <div id="kpiArgonUsd" class="val">$0.00000</div>
+            <div class="lbl">Always-Neon Baseline</div>
+            <div id="kpiNeonUsd" class="val">$0.00000</div>
           </div>
         </div>
       </div>
@@ -695,7 +695,7 @@
               <option value="">Auto (Gemini Decision 1)</option>
               <option value="gemini-3.5-flash-lite">Pin: gemini-3.5-flash-lite</option>
               <option value="gemini-4-hydrogen">Pin: gemini-4-hydrogen</option>
-              <option value="gemini-4-argon">Pin: gemini-4-argon</option>
+              <option value="gemini-4-neon">Pin: gemini-4-neon</option>
             </select>
           </div>
           <div>
@@ -770,14 +770,14 @@
     let sessionStats = {
       turns: 0,
       actualUsd: 0,
-      argonUsd: 0,
+      neonUsd: 0,
       decisionMsTotal: 0,
     };
 
     const TIER_META = {
       "gemini-3.5-flash-lite": { label: "Gemini 3.5 Flash-Lite", cls: "tier-lite", color: "#137333" },
       "gemini-4-hydrogen": { label: "Gemini 4 Hydrogen", cls: "tier-flash", color: "#1a73e8" },
-      "gemini-4-argon": { label: "Gemini 4 Argon", cls: "tier-argon", color: "#7c3aed" },
+      "gemini-4-neon": { label: "Gemini 4 Neon", cls: "tier-neon", color: "#7c3aed" },
     };
 
     function escapeHtml(str) {
@@ -824,7 +824,7 @@
 
     function resetSession() {
       sessionId = makeUuid("sess");
-      sessionStats = { turns: 0, actualUsd: 0, argonUsd: 0, decisionMsTotal: 0 };
+      sessionStats = { turns: 0, actualUsd: 0, neonUsd: 0, decisionMsTotal: 0 };
       updateSessionKpis();
       document.getElementById("messages").innerHTML = `
         <div id="emptyState" class="empty-state">
@@ -874,7 +874,7 @@
       } else if (kind === "flash_code") {
         input.value = "Write a production-ready async token-bucket rate limiter in Python 3.11 using asyncio.Lock, supporting per-tenant burst capacity and clean unit-testable clock injection.";
         sendTurn();
-      } else if (kind === "argon_deep") {
+      } else if (kind === "neon_deep") {
         input.value = "A geo-distributed Raft cluster with 5 nodes across 3 regions experiences asymmetric network partitions where Leader L1 can still heartbeat Follower F2, while F3/F4/F5 elect L2. Guests using read-index leases report stale reads during lease handoff under clock skew up to 180ms. Prove the exact safety violation timeline, state the formal linearizability invariant that broke, and design the bounded-uncertainty fix.";
         sendTurn();
       } else if (kind === "search_live") {
@@ -898,7 +898,7 @@
 
       const probBars = document.getElementById("probBars");
       probBars.innerHTML = "";
-      ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-4-argon"].forEach((tierId) => {
+      ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-4-neon"].forEach((tierId) => {
         const p = Number((d.tier_probabilities || {})[tierId] || 0);
         const pct = (p * 100).toFixed(1);
         const meta = TIER_META[tierId];
@@ -927,15 +927,15 @@
     function updateSessionKpis() {
       document.getElementById("turnCounterBadge").textContent = `${sessionStats.turns} turn${sessionStats.turns === 1 ? "" : "s"}`;
       document.getElementById("kpiActualUsd").textContent = `$${sessionStats.actualUsd.toFixed(5)}`;
-      document.getElementById("kpiArgonUsd").textContent = `$${sessionStats.argonUsd.toFixed(5)}`;
+      document.getElementById("kpiNeonUsd").textContent = `$${sessionStats.neonUsd.toFixed(5)}`;
       if (sessionStats.turns > 0) {
         const avgMs = sessionStats.decisionMsTotal / sessionStats.turns;
         document.getElementById("kpiAvgDecisionMs").textContent = `${avgMs.toFixed(0)} ms`;
       } else {
         document.getElementById("kpiAvgDecisionMs").textContent = "—";
       }
-      if (sessionStats.argonUsd > 0) {
-        const pct = ((sessionStats.argonUsd - sessionStats.actualUsd) / sessionStats.argonUsd) * 100;
+      if (sessionStats.neonUsd > 0) {
+        const pct = ((sessionStats.neonUsd - sessionStats.actualUsd) / sessionStats.neonUsd) * 100;
         document.getElementById("kpiSavedPct").textContent = `${pct.toFixed(1)}%`;
       } else {
         document.getElementById("kpiSavedPct").textContent = "0.0%";
@@ -1088,7 +1088,7 @@
               wfTtft.style.width = `${Math.max((lat.ttft_ms / tot) * 100, 2.5)}%`;
               wfStream.style.width = `${Math.max((lat.stream_ms / tot) * 100, 2.5)}%`;
 
-              costNoteEl.innerHTML = `Total: <strong>${(lat.total_ms / 1000).toFixed(2)}s</strong> · Saved <strong>${cost.savings_pct.toFixed(0)}%</strong> vs Argon`;
+              costNoteEl.innerHTML = `Total: <strong>${(lat.total_ms / 1000).toFixed(2)}s</strong> · Saved <strong>${cost.savings_pct.toFixed(0)}%</strong> vs Neon`;
 
               if (info.grounding_sources && info.grounding_sources.length > 0) {
                 const links = info.grounding_sources
@@ -1100,7 +1100,7 @@
 
               sessionStats.turns += 1;
               sessionStats.actualUsd += Number(cost.actual_total_cost_usd || 0);
-              sessionStats.argonUsd += Number(cost.always_argon_cost_usd || 0);
+              sessionStats.neonUsd += Number(cost.always_neon_cost_usd || 0);
               sessionStats.decisionMsTotal += Number(lat.decision_ms || 0);
               updateSessionKpis();
             } else if (evt.type === "error") {

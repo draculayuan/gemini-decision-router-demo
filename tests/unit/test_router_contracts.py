@@ -17,9 +17,9 @@ from google.genai import types
 from app.agent import root_agent
 from app.demo_server import demo_app
 from app.pricing import (
-    ARGON_MODEL_ID,
     FLASH_LITE_MODEL_ID,
     HYDROGEN_MODEL_ID,
+    NEON_MODEL_ID,
     calculate_turn_cost,
 )
 from app.router_callback import (
@@ -103,7 +103,7 @@ def test_serialize_contents_for_decisions_multimodal_wire_contract() -> None:
 
 
 def test_confidence_escalation_ladder() -> None:
-    """Verify low-confidence decisions escalate one tier and cap at Gemini 4 Argon."""
+    """Verify low-confidence decisions escalate one tier and cap at Gemini 4 Neon."""
     model, esc = resolve_tier_with_confidence_escalation(
         raw_choice=FLASH_LITE_MODEL_ID,
         tier_confidence=0.52,
@@ -117,20 +117,20 @@ def test_confidence_escalation_ladder() -> None:
         tier_confidence=0.40,
         confidence_threshold=0.65,
     )
-    assert model2 == ARGON_MODEL_ID
+    assert model2 == NEON_MODEL_ID
     assert esc2 is True
 
     model3, esc3 = resolve_tier_with_confidence_escalation(
-        raw_choice=ARGON_MODEL_ID,
+        raw_choice=NEON_MODEL_ID,
         tier_confidence=0.35,
         confidence_threshold=0.65,
     )
-    assert model3 == ARGON_MODEL_ID
+    assert model3 == NEON_MODEL_ID
     assert esc3 is False
 
 
-def test_apply_model_specific_config_argon_and_hydrogen_guardrails() -> None:
-    """Verify Gemini 4 Hydrogen & Argon strip sampling params and validate thinking levels."""
+def test_apply_model_specific_config_neon_and_hydrogen_guardrails() -> None:
+    """Verify Gemini 4 Hydrogen & Neon strip sampling params and validate thinking levels."""
     req = LlmRequest(
         model=FLASH_LITE_MODEL_ID,
         config=types.GenerateContentConfig(temperature=0.7, top_p=0.9, top_k=40),
@@ -138,11 +138,11 @@ def test_apply_model_specific_config_argon_and_hydrogen_guardrails() -> None:
 
     level = apply_model_specific_config(
         req,
-        selected_model=ARGON_MODEL_ID,
+        selected_model=NEON_MODEL_ID,
         thinking_level="MINIMAL",
         attach_google_search=True,
     )
-    assert req.model == ARGON_MODEL_ID
+    assert req.model == NEON_MODEL_ID
     assert level == "MEDIUM"
     assert req.config.thinking_config is not None
     assert str(req.config.thinking_config.thinking_level).endswith("MEDIUM")
@@ -151,6 +151,16 @@ def test_apply_model_specific_config_argon_and_hydrogen_guardrails() -> None:
     assert req.config.top_k is None
     assert req.config.tools is not None
     assert req.config.tools[0].google_search is not None
+
+    # Neon supports XHIGH thinking level natively
+    level_xhigh = apply_model_specific_config(
+        req,
+        selected_model=NEON_MODEL_ID,
+        thinking_level="XHIGH",
+        attach_google_search=False,
+    )
+    assert level_xhigh == "XHIGH"
+    assert str(req.config.thinking_config.thinking_level).endswith("XHIGH")
 
     # Hydrogen also strips custom sampling parameters and accepts XHIGH/HIGH/MEDIUM/LOW
     req_h = LlmRequest(
@@ -182,7 +192,7 @@ def test_apply_model_specific_config_argon_and_hydrogen_guardrails() -> None:
 
 
 def test_pricing_counterfactual_savings() -> None:
-    """Verify Decision 1 0-output-token billing and savings vs. Always-Argon."""
+    """Verify Decision 1 0-output-token billing and savings vs. Always-Neon."""
     breakdown = calculate_turn_cost(
         routed_model=FLASH_LITE_MODEL_ID,
         decision_input_tokens=250,
@@ -191,8 +201,8 @@ def test_pricing_counterfactual_savings() -> None:
         generation_thought_tokens=0,
     )
     assert breakdown.decision_output_tokens == 0
-    assert breakdown.actual_total_cost_usd < breakdown.always_argon_cost_usd
-    assert breakdown.savings_pct > 70.0
+    assert breakdown.actual_total_cost_usd < breakdown.always_neon_cost_usd
+    assert breakdown.savings_pct > 80.0
 
 
 def test_sample_receipt_png_and_http_routes() -> None:

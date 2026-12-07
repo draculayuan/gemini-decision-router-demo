@@ -7,7 +7,7 @@ Streams two-stage telemetry per turn:
 1. Instant `routing_decision` SSE event as soon as `gemini-decision-1` completes
    its single-prefill pass (~150-250 ms, 0 output tokens).
 2. Live `ttft`, `text_delta`, and `turn_complete` SSE events with exact
-   `perf_counter()` Latency Waterfall breakdowns and Always-Argon cost savings.
+   `perf_counter()` Latency Waterfall breakdowns and Always-Neon cost savings.
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ from pydantic import BaseModel, Field
 
 from app.agent import app as adk_app
 from app.pricing import (
-    ARGON_MODEL_ID,
     MODEL_RATES_PER_1M_USD,
+    NEON_MODEL_ID,
     calculate_turn_cost,
 )
 from app.router_callback import TurnRoutingContext, routing_context_var
@@ -251,7 +251,7 @@ async def chat_stream(req: ChatTurnRequest) -> StreamingResponse:
             total_ms = max((turn_end_ts - turn_start_ts) * 1000.0, 0.01)
             decision_pct = round((decision_ms / total_ms) * 100.0, 1)
 
-            routed_model = turn_ctx.selected_model or ARGON_MODEL_ID
+            routed_model = turn_ctx.selected_model or NEON_MODEL_ID
             decision_in_tokens = (
                 turn_ctx.decision_result.decision_input_tokens
                 if turn_ctx.decision_result is not None

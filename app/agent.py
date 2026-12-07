@@ -74,7 +74,7 @@ root_agent = Agent(
     instruction=SYSTEM_INSTRUCTION,
     description=(
         "General-purpose multimodal assistant dynamically routed across "
-        "Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen, and Gemini 4 Argon by "
+        "Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen, and Gemini 4 Neon by "
         "Gemini Decision 1."
     ),
     before_model_callback=route_with_gemini_decision_1,
